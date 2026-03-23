@@ -1,0 +1,115 @@
+---
+title: "Tarea 1 Estadísticas descriptivas"
+author: "Xi Zhao"
+date: "2026-03-16"
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+library(summarytools)
+library(ggplot2)
+```
+
+### Importar dataset
+
+Para esta tarea, vamos a usar las variables “net,” (aprobación presidencial positiva-aprobación presidencial negativa) “gdpgrowth,” (crecimiento PIB por trimestre) y “honeymoon” (luna de miel, los primeros tres meses de un mandato presidencial).
+
+```{r}
+library(readxl)
+Tarea_1_Aprobacio_n_Pres <- read_excel("Tarea 1 Estadística Descriptiva/Tarea 1 Aprobación Pres.xlsx")
+```
+
+#### Crear un nuevo data frame con las variables interesadas
+
+```{r}
+library(tidyverse)
+df <- Tarea_1_Aprobacio_n_Pres |> 
+  select(net, gdpgrowth, honeymoon)
+```
+
+### 1. Por favor, cree una tabla de estadísticas descriptivas para estas variables. (5 puntos)
+
+```{r}
+descr(df, na.rm = TRUE)
+```
+
+```{r}
+descr(df, na.rm = TRUE, stats =c("mean", "sd", "min", "max"))
+```
+
+### 2. Identifique y mencione el tipo de variables (net, gdpgrowth, honeymoon). A partir de ello realice los gráficos correspondientes para identificar su centralidad y variabilidad (incluido los datos atípicos). Explique con palabras los resultados. (10 puntos)
+
+Identificación de tipo de variables
+
+```{r}
+str(df)
+```
+
+Como se puede ver, las dos variables de interés, net y gdpgrowth son de carácter numérico. Sin embargo, la variable honeymoon es una variable categórica nominal.
+
+```{r}
+
+# distribucion del net
+netp  <- ggplot(df, aes(x = net))
+
+netp + geom_histogram(bins=10, fill = "grey") + geom_vline(aes(xintercept = mean(net))) + labs(x = "Aprobación presidencial neta - net", y = "Frecuencia", title = "Distribución de la aprobación presidencial neta - net (n = 1160) ", caption = "Fuente:Tarea_1") + theme_minimal()+ theme(plot.title = element_text(hjust = 0.5)) 
+
+
+```
+
+En cuanto a la distribución de los datos, las observaciones de la aprobación presidencial (net) se agrupan en su mayoría en el centro, entre -25% y 50%, y disminuyen hacia los extremos. Por lo tanto, se acerca a una distribución normal. Sin embargo, está ligeramente sesgado hacia la izqueirda, lo cual implica que en general la aprobación positiva supera la negativa. La variablidad es alta, tal y como lo indica la desviación estándar (28,29). Esto implica que la aprobación presidencial varía mucho según cada caso.
+
+```{r}
+# distribucion del gdpgrowth
+gdpp <- ggplot(df, aes(x = gdpgrowth))
+
+gdpp + geom_histogram(bins=10, fill = "grey") +  geom_vline(aes(xintercept = mean(gdpgrowth, na.rm = TRUE))) + labs(x = "Crecimiento del PIB - gdpgrowth", y = "Frecuencia", title = "Distribución del crecimiento del PIB - gdpgrowth (n = 1155)", caption = "Fuente:Tarea_1")+ theme_minimal()+ theme(plot.title = element_text(hjust = 0.5)) 
+
+```
+
+En las observaciones del crecimiento del PIB hubo 5 valores N/A, los cuales fueron eliminados. Tambén se agrupan en su mayoría en el centro, entre 0 y 7, y disminuyen hacia los extremos, y se acerca a una distribución normal. También está ligeramente sesgado hacia la izqueirda, lo cual implica que en general el crecimiento del PIB positivo supera al negativo. La variablidad es más baja en comparación con la del net, tal y como lo indica la desviación estándar (3,48). Esto implica que el crecimiento del PIB varía relativamente poco según cada caso.
+
+```{r}
+# distribucion del honeymoon
+
+honeymoonp  <-  ggplot(df, aes(factor(honeymoon)))
+
+honeymoonp +geom_bar(fill = "grey") +  scale_x_discrete(labels = c("0" = "No (0)", "1" = "Sí (1)")) + labs(x = "Estar en luna de miel", y = "Frecuencia", title = "Distribución de la variable luna de miel- honeymoon (n = 1160)", caption = "Fuente:Tarea_1")+ theme(plot.title = element_text(hjust = 0.5)) 
+
+```
+
+Respecto a la variable categórica, honeymoon, el gráfico implica que en la mayoría de las observaciones (más de 1000) no hay luna de miel para los presidentes latinoamericanos. Solo una porción menor (menos de 150) goza de luna de miel.
+
+### 3. ¿La aprobación presidencial está asociada con el hecho de que el/la presidente/a está de luna de miel? Crea una figura que podría contestar esta pregunta. Interprete la figura. (10 puntos)
+
+```{r}
+honeymoonxnet <- ggplot(df, aes(factor(honeymoon), net)) 
+
+honeymoonxnet + geom_boxplot() + labs(x = "Luna de miel (No = 0, Sí = 1)", y = "Aprobación neta (%)", title = "Asociación entre la aprobación presidencial y el honeymoon", caption = "Fuente:Tarea_1") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5)) 
+
+```
+
+El gráfico demuestra que en los casos de que los presidentes no están de luna de miel, su aprobación tiene una variación mayor entre menos del -50% a más del 75%. En comparación, en estos casos, la mediana de la aprobación es más baja que los casos donde sí están de luna de miel. Además, la variabilidad de los casos donde están de luna de miel es menor, variando entre menos del -25% a más del 75%. Podríamos decir que existe una asociación positiva entre estar luna de miel y la aprobación presidencial. Es decir, los presidentes en período de luna de miel tienden a registrar niveles de aprobación más altos.
+
+### 4. ¿La aprobación presidencial está correlacionada con el crecimiento PIB? Cree una figura con una línea de mínimos cuadrados ordinarios, que podría contestar esta pregunta. Interprete la figura. (15 puntos).
+
+```{r}
+pibxnet <- ggplot(df, aes(gdpgrowth, net))
+
+pibxnet + geom_point(alpha = 0.3) +geom_smooth(method = lm) + labs(x = "Crecimiento PIB", y = "Aprobación neta (%)", title = "Correlación entre la aprobacio presidencial y el crecimiento PIB", caption = "Fuente:Tarea_1")+ theme_minimal()+ theme(plot.title = element_text(hjust = 0.5)) 
+
+```
+
+La línea de regresión muestra una correlación positiva entre el creciemiento del PIB y la aprobación de los presidentes. Es decir, a mayor crecimiento del PIB, mayor es la aprobación presidencial neta. Sin embargo, esta línea es poco pronunciada, lo cual implica que la correlación es débil. Es decir, hay otros factores que incidan en la aprobación presidencial, además del crecimiento del PIB. Además, el intervalo de confianza (la banda gris) se ensancha hacia los extremos, lo cual indica que en los datos extremos existe menos certidumbre sobre esta correlación.
+
+### 5. Resuma todos los hallazgos de este análisis para un público general. (10 puntos).
+
+En los países latinoamericanos, la aprobación neta de los presidentes suelen variar mucho cada caso y no suelen disfrutar de una luna de miel con la opinión pública. Mientras están de luna de miel, suelen gozar más de aprobación en comparación con los periodos donde no están. Su nivel de aprobación tiene una correlación positiva con el crecimiento del PIB: cuando el PIB crece, es más probable que aumente la aprobación del presidente. No obstante, esta probabilidad no es muy alta porque esta correlación no es fuerte, y que la aprobación presidencial está sujeta a muchos otros factores.
