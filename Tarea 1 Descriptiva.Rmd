@@ -65,7 +65,7 @@ netp + geom_histogram(bins=10, fill = "grey") + geom_vline(aes(xintercept = mean
 
 ```
 
-En cuanto a la distribución de los datos, las observaciones de la aprobación presidencial (net) se agrupan en su mayoría en el centro, entre -25% y 50%, y disminuyen hacia los extremos. Por lo tanto, se acerca a una distribución normal. Sin embargo, está ligeramente sesgado hacia la izqueirda, lo cual implica que en general la aprobación positiva supera la negativa. La variablidad es alta, tal y como lo indica la desviación estándar (28,29). Esto implica que la aprobación presidencial varía mucho según cada caso.
+En cuanto a la distribución de los datos, las observaciones de la aprobación presidencial (net) se agrupan en su mayoría en el centro, entre -25% y 50%, y disminuyen hacia los extremos. Por lo tanto, se acerca a una distribución normal. Sin embargo, está ligeramente sesgado hacia la izqueirda, lo cual implica que en total hay más observaciones de aprobación positiva que las negativas. La variablidad es alta, tal y como lo indica la desviación estándar (28,29). Esto implica que la aprobación presidencial varía mucho según cada caso.
 
 ```{r}
 # distribucion del gdpgrowth
@@ -75,7 +75,7 @@ gdpp + geom_histogram(bins=10, fill = "grey") +  geom_vline(aes(xintercept = mea
 
 ```
 
-En las observaciones del crecimiento del PIB hubo 5 valores N/A, los cuales fueron eliminados. Tambén se agrupan en su mayoría en el centro, entre 0 y 7, y disminuyen hacia los extremos, y se acerca a una distribución normal. También está ligeramente sesgado hacia la izqueirda, lo cual implica que en general el crecimiento del PIB positivo supera al negativo. La variablidad es más baja en comparación con la del net, tal y como lo indica la desviación estándar (3,48). Esto implica que el crecimiento del PIB varía relativamente poco según cada caso.
+En las observaciones del crecimiento del PIB hubo 5 valores N/A, los cuales fueron eliminados. Tambén se agrupan en su mayoría en el centro, entre 0 y 7, y disminuyen hacia los extremos, y se acerca a una distribución normal. También está ligeramente sesgado hacia la izqueirda, lo cual implica que en total hay más observaciones del crecimiento del PIB positivo que las del negativo. La variablidad es más baja en comparación con la del net, tal y como lo indica la desviación estándar (3,48). Esto implica que el crecimiento del PIB varía relativamente poco según cada caso.
 
 ```{r}
 # distribucion del honeymoon
